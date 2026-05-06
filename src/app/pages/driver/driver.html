@@ -1,0 +1,73 @@
+<div class="w-full">
+  <div class="flex justify-end mb-0.5">
+    <p-button
+      label="Add"
+      icon="pi pi-plus"
+      size="small"
+      class="mt-0.5"
+      variant="outlined"
+      severity="secondary"
+      (click)="openDialog()"
+    ></p-button>
+  </div>
+  <div class="h-[80vh] overflow-auto">
+    @for (driver of formStore.driverFormData(); track driver) {
+      <p-card class="mb-2 bg-gray-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <span class="font-bold px-3 py-1.5 uppercase bg-green-300 rounded-full">{{
+              driver.name.charAt(0)
+            }}</span>
+            <p>{{ driver.name }}</p>
+          </div>
+          <div>
+            <p-button
+              label="Edit"
+              icon="pi pi-pencil"
+              size="small"
+              variant="outlined"
+              styleClass="py-0.5"
+              (click)="editDriver(driver)"
+              severity="primary"
+            ></p-button>
+            <p-button
+              icon="pi pi-times"
+              variant="text"
+              (click)="removeDriver($event, driver.id)"
+              severity="secondary"
+            ></p-button>
+          </div>
+        </div>
+        <p-table [value]="driver.constraints" class="mb-4">
+          <ng-template pTemplate="body" let-constrain>
+            <tr class="bg-transparent">
+              <td class="font-small p-0.5">
+                {{ types.filter((type) => type.value === constrain.type)[0].label }}
+              </td>
+              <td class="font-small p-0.5 flex items-center justify-end">
+                <span
+                  [class]="
+                    constrain.priority == 'hard'
+                      ? 'border-red-500 text-red-500'
+                      : 'border-purple-500 text-purple-500'
+                  "
+                  class="p-0.5 rounded-sm border uppercase"
+                  >{{ constrain.priority }}</span
+                >
+              </td>
+              <td class="font-small p-0.5">{{ constrain.value }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    }
+  </div>
+  <div class="bottom-0 mb-2">
+    <p-button
+      label="Generate Schedule"
+      icon="pi pi-bolt"
+      styleClass="w-full"
+      [fluid]="true"
+    ></p-button>
+  </div>
+</div>

@@ -1,0 +1,135 @@
+<form [formGroup]="tripForm" (ngSubmit)="onSubmit()">
+  <div class="grid grid-cols-2 gap-2">
+    <div class="flex flex-col">
+      <label for="from" class="font-light"
+        >From <span pTooltip="Required" tooltipPosition="top" class="text-red-600">*</span></label
+      >
+      <input
+        pInputText
+        id="from"
+        formControlName="from"
+        class="flex-auto"
+        autocomplete="off"
+        placeholder="Origin"
+      />
+      @if (tripForm.get('from')?.invalid && tripForm.get('from')?.touched) {
+        @if (tripForm.get('from')?.hasError('required')) {
+          <small class="p-error block text-red-500"> From Location is required</small>
+        } @else if (tripForm.get('from')?.hasError('maxlength')) {
+          <small class="p-error block text-red-500">
+            From Location must be at most 100 characters</small
+          >
+        } @else if (tripForm.get('from')?.hasError('minlength')) {
+          <small class="p-error block text-red-500">
+            From Location must be at least 3 characters</small
+          >
+        }
+      }
+    </div>
+    <div class="flex flex-col">
+      <label for="to" class="font-light"
+        >To <span pTooltip="Required" tooltipPosition="top" class="text-red-600">*</span></label
+      >
+      <input
+        pInputText
+        id="to"
+        formControlName="to"
+        class="flex-auto"
+        autocomplete="off"
+        placeholder="Destination"
+      />
+      @if (tripForm.get('to')?.invalid && tripForm.get('to')?.touched) {
+        @if (tripForm.get('to')?.hasError('required')) {
+          <small class="p-error block text-red-500"> To Location is required</small>
+        } @else if (tripForm.get('to')?.hasError('maxlength')) {
+          <small class="p-error block text-red-500">
+            To Location must be at most 100 characters</small
+          >
+        } @else if (tripForm.get('to')?.hasError('minlength')) {
+          <small class="p-error block text-red-500">
+            To Location must be at least 3 characters</small
+          >
+        }
+      }
+    </div>
+    <div class="flex flex-col">
+      <label for="duration" class="font-light"
+        >Duration (mins)
+        <span pTooltip="Required" tooltipPosition="top" class="text-red-600">*</span></label
+      >
+      <p-inputnumber
+        id="duration"
+        type="number"
+        formControlName="duration"
+        class="flex-auto"
+        autocomplete="off"
+        [useGrouping]="false"
+      />
+      @if (tripForm.get('duration')?.invalid && tripForm.get('duration')?.touched) {
+        @if (tripForm.get('duration')?.hasError('required')) {
+          <small class="p-error block text-red-500"> Duration is required</small>
+        } @else if (tripForm.get('duration')?.hasError('min')) {
+          <small class="p-error block text-red-500"> Duration must be at least 1 minute</small>
+        } @else if (tripForm.get('duration')?.hasError('max')) {
+          <small class="p-error block text-red-500"> Duration must be at most 1440 minutes</small>
+        }
+      }
+    </div>
+    <div class="flex flex-col">
+      <label for="value" class="font-light"
+        >Priority
+        <span pTooltip="Required" tooltipPosition="top" class="text-red-600">*</span></label
+      >
+      <p-select
+        id="priority"
+        [options]="priorityOptions"
+        formControlName="priority"
+        optionLabel="label"
+        placeholder="Select a Priority"
+        class="w-full"
+        appendTo="body"
+      />
+      @if (tripForm.get('priority')?.invalid && tripForm.get('priority')?.touched) {
+        <small class="p-error block text-red-500"> Priority is required</small>
+      }
+    </div>
+    <div class="flex flex-col">
+      <label for="requiresVehicle" class="font-light"
+        >Requires Vehicle
+        <span pTooltip="Required" tooltipPosition="top" class="text-red-600">*</span></label
+      >
+      <p-select
+        id="requiresVehicle"
+        [options]="vehicleTypes"
+        formControlName="requiresVehicle"
+        optionLabel="label"
+        placeholder="Select a Vehicle Type"
+        class="w-full"
+        appendTo="body"
+      />
+      @if (tripForm.get('requiresVehicle')?.invalid && tripForm.get('requiresVehicle')?.touched) {
+        <small class="p-error block text-red-500"> Vehicle Type is required</small>
+      }
+    </div>
+    <div class="flex flex-col">
+      <label for="zone" class="font-light"
+        >Zone <span pTooltip="Required" tooltipPosition="top" class="text-red-600">*</span></label
+      >
+      <input
+        pInputText
+        id="zone"
+        formControlName="zone"
+        class="flex-auto"
+        autocomplete="off"
+        placeholder="e.g. Downtown"
+      />
+      @if (tripForm.get('zone')?.invalid && tripForm.get('zone')?.touched) {
+        <small class="p-error block text-red-500"> Zone is required</small>
+      }
+    </div>
+    <div class="col-span-2 flex justify-end gap-2">
+      <p-button label="Cancel" severity="secondary" (click)="cancelDialog()" />
+      <p-button type="submit">{{ config.data?.trip?.id ? 'Update' : 'Save' }}</p-button>
+    </div>
+  </div>
+</form>

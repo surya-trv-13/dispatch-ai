@@ -1,0 +1,130 @@
+<form [formGroup]="driverForm" (ngSubmit)="onSubmit()">
+  <div class="flex flex-col gap-1 mb-4">
+    <label for="username" class="font-semibold">Driver Name</label>
+    <input pInputText id="username" formControlName="name" class="flex-auto" autocomplete="off" />
+    @if (driverForm.get('name')?.invalid && driverForm.get('name')?.touched) {
+      @if (driverForm.get('name')?.hasError('required')) {
+        <small class="p-error block text-red-500"> Driver Name is required</small>
+      } @else if (driverForm.get('name')?.hasError('minlength')) {
+        <small class="p-error block text-red-500"> Driver Name must be at least 3 characters</small>
+      } @else if (driverForm.get('name')?.hasError('maxlength')) {
+        <small class="p-error block text-red-500">
+          Driver Name must be at most 100 characters</small
+        >
+      }
+    }
+  </div>
+  <div class="flex-col gap-4 mb-8">
+    <label for="constraints" class="font-semibold">Constraints</label>
+
+    <div class="flex flex-col rounded">
+      <div class="max-h-[20vh] overflow-auto">
+        @for (constrain of constraints.controls; track $index; let i = $index) {
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex gap-2 items-center">
+              <span
+                [class]="
+                  constrain.value.priority == 'hard'
+                    ? 'border-red-500 text-red-500 bg-red-100'
+                    : 'border-purple-500 text-purple-500 bg-purple-100'
+                "
+                class="p-0.5 rounded-sm border uppercase"
+                >{{ constrain.value.priority }}</span
+              >
+              <span class="font-medium">{{
+                types.filter((type) => type.value === constrain.value.type)[0].label
+              }}</span>
+              <span class="text-gray-500">: {{ constrain.value.value }}</span>
+            </div>
+
+            <p-button
+              icon="pi pi-times"
+              variant="text"
+              (click)="removeConstraint(i)"
+              severity="secondary"
+            ></p-button>
+          </div>
+        }
+      </div>
+      @if (constraints.hasError('minConstraint') && driverForm.touched) {
+        <small class="p-error block text-red-500"> At least one constraint is required</small>
+      }
+      <div class="grid grid-cols-2 gap-1 bg-gray-50 p-2" [formGroup]="constraintsGroupForm">
+        <label for="type" class="font-light col-span-2">Add Constraints</label>
+        <div class="flex flex-col">
+          <label for="value" class="font-light">Type</label>
+          <p-select
+            id="type"
+            [options]="types"
+            formControlName="type"
+            optionLabel="label"
+            placeholder="Select a Type"
+            class="w-full"
+            appendTo="body"
+          />
+          @if (constraintsGroupForm.touched && constraintsGroupForm.invalid) {
+            @if (constraintsGroupForm.get('type')?.hasError('required')) {
+              <small class="p-error block text-red-500"> Type is required</small>
+            }
+          }
+        </div>
+        <div class="flex flex-col">
+          <label for="value" class="font-light">Value</label>
+          <input
+            pInputText
+            id="value"
+            formControlName="value"
+            class="flex-auto"
+            autocomplete="off"
+          />
+          @if (constraintsGroupForm.touched && constraintsGroupForm.invalid) {
+            @if (constraintsGroupForm.get('value')?.hasError('required')) {
+              <small class="p-error block text-red-500"> Value is required</small>
+            } @else if (constraintsGroupForm.errors?.['invalidConstraint']) {
+              <small class="p-error block text-red-500">
+                {{ constraintsGroupForm.errors?.['invalidConstraint'] }}
+              </small>
+            }
+          }
+        </div>
+
+        <p-button
+          label="SOFT (REQUIRED)"
+          (click)="selectPriority('soft')"
+          variant="outlined"
+          styleClass="w-full text-gray-500 border-gray-300 active:border-purple-500 active:text-purple-500"
+          [styleClass]="
+            constraintsGroupForm.get('priority')?.value === 'soft'
+              ? 'w-full border-purple-500 text-purple-500 bg-purple-100'
+              : 'w-full text-gray-500 border-gray-300 '
+          "
+          severity="help"
+        ></p-button>
+        <p-button
+          label="HARD (REQUIRED)"
+          (click)="selectPriority('hard')"
+          variant="outlined"
+          [styleClass]="
+            constraintsGroupForm.get('priority')?.value === 'hard'
+              ? 'w-full border-red-500 text-red-500 bg-red-100'
+              : 'w-full text-gray-500 border-gray-300'
+          "
+          severity="danger"
+        ></p-button>
+        @if (constraintsGroupForm.touched && constraintsGroupForm.invalid) {
+          @if (constraintsGroupForm.get('priority')?.hasError('required')) {
+            <small class="p-error block text-red-500 col-span-2"> Priority is required</small>
+          }
+        }
+        <div class="col-span-2">
+          <p-button styleClass="w-full" label="Add Constraint" (click)="addConstraint()" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-2">
+    <p-button label="Cancel" severity="secondary" (click)="cancelDialog()" />
+    <p-button label="Save" type="submit" />
+  </div>
+</form>
